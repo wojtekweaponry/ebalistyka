@@ -17,6 +17,11 @@ import 'package:bclibc/unit.dart';
 
 // ─── Table Configuration Screen ───────────────────────────────────────────────
 
+/// Rimfire range card: 10 yd to 300 yd in 10 yd steps, in metres.
+const kRimfireCardStartMeter = 9.144;
+const kRimfireCardEndMeter = 274.32;
+const kRimfireCardStepMeter = 9.144;
+
 class TableConfigScreen extends ConsumerWidget {
   const TableConfigScreen({super.key});
 
@@ -93,6 +98,19 @@ class TableConfigScreen extends ConsumerWidget {
             constraints: FC.distanceStep,
             displayUnit: distanceUnit,
             onChanged: (v) => save((s) => s.distanceStepMeter = v),
+          ),
+
+          // One-tap range for rimfire: rows at every 10 yd from 10 to 300.
+          ListTile(
+            leading: const Icon(Icons.format_list_numbered_outlined),
+            title: Text(l10n.tablesConfigRimfirePreset),
+            dense: true,
+            onTap: () => save(
+              (s) => s
+                ..distanceStartMeter = kRimfireCardStartMeter
+                ..distanceEndMeter = kRimfireCardEndMeter
+                ..distanceStepMeter = kRimfireCardStepMeter,
+            ),
           ),
 
           const TileDivider(),

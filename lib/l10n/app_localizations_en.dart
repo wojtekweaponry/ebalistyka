@@ -260,6 +260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tablesConfigDistanceStep => 'Distance step';
 
   @override
+  String get tablesConfigRimfirePreset =>
+      'Rimfire card: 10–300 yd in 10 yd steps';
+
+  @override
   String get tablesConfigSectionExtra => 'Extra';
 
   @override
@@ -829,6 +833,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customDragTable => 'Custom Drag Table';
+
+  @override
+  String get importDragFile => 'Import drag file (.drg)';
+
+  @override
+  String get dragFileImportFailed => 'Could not read this drag file';
 
   @override
   String get multiBcTable => 'Multi-BC Table';

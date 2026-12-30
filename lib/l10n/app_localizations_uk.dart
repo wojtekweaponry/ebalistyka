@@ -260,6 +260,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tablesConfigDistanceStep => 'Крок відстані';
 
   @override
+  String get tablesConfigRimfirePreset =>
+      'Картка для .22: 10–300 ярдів з кроком 10 ярдів';
+
+  @override
   String get tablesConfigSectionExtra => 'Додатково';
 
   @override
@@ -832,6 +836,12 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get customDragTable => 'Власна таблиця опору';
+
+  @override
+  String get importDragFile => 'Імпортувати файл опору (.drg)';
+
+  @override
+  String get dragFileImportFailed => 'Не вдалося прочитати цей файл опору';
 
   @override
   String get multiBcTable => 'Таблиця мульти-БК';

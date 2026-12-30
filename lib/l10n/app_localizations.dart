@@ -593,6 +593,12 @@ abstract class AppLocalizations {
   /// **'Distance step'**
   String get tablesConfigDistanceStep;
 
+  /// Tables config button that sets the table range to 10-300 yards with a 10 yard step
+  ///
+  /// In en, this message translates to:
+  /// **'Rimfire card: 10–300 yd in 10 yd steps'**
+  String get tablesConfigRimfirePreset;
+
   /// Tables config section header for extra display options
   ///
   /// In en, this message translates to:
@@ -1714,6 +1720,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Custom Drag Table'**
   String get customDragTable;
+
+  /// Tooltip of the button that loads a .drg custom drag function file into the custom drag table
+  ///
+  /// In en, this message translates to:
+  /// **'Import drag file (.drg)'**
+  String get importDragFile;
+
+  /// Error shown when an imported .drg file is not valid
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this drag file'**
+  String get dragFileImportFailed;
 
   /// Label for a multi-BC (velocity-dependent BC) table
   ///

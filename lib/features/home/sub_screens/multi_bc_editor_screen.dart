@@ -1,15 +1,23 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:bclibc/unit.dart';
 import 'package:ebalistyka/core/extensions/ammo_extensions.dart';
 import 'package:ebalistyka/core/extensions/settings_extensions.dart';
 import 'package:ebalistyka/core/models/field_constraints.dart';
 import 'package:ebalistyka/core/providers/settings_provider.dart';
+import 'package:ebalistyka/core/services/drg_file.dart';
 import 'package:ebalistyka/core/extensions/unit_label_extensions.dart';
 import 'package:ebalistyka/l10n/app_localizations.dart';
 import 'package:ebalistyka/shared/constants/ui_dimensions.dart';
+import 'package:ebalistyka/shared/helpers/is_mobile.dart';
+import 'package:ebalistyka/shared/icons_definitions.dart';
 import 'package:ebalistyka/shared/widgets/help_dialog.dart';
+import 'package:ebalistyka/shared/widgets/snackbars.dart';
 import 'package:ebalistyka/shared/widgets/two_column_table_editor.dart';
 import 'package:material_ui/material_ui.dart' hide Velocity;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
 
 // ── Multi-BC editor ───────────────────────────────────────────────────────────
@@ -111,6 +119,36 @@ class CustomDragTableEditorScreen extends StatelessWidget {
   /// is shown. Set to `false` to allow editing.
   final bool readOnly;
 
+  /// Picks a `.drg` drag function file and returns its table to the caller,
+  /// exactly as saving an edited table would. Files with more points than the
+  /// table holds are thinned, keeping the shape of the curve.
+  Future<void> _importDrg(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    try {
+      // Android cannot filter the picker by the .drg extension.
+      final file = await FilePicker.pickFile(
+        type: isAndroid ? FileType.any : FileType.custom,
+        allowedExtensions: isAndroid ? null : ['drg'],
+      );
+      if (file == null) return;
+      final text = latin1.decode(await file.readAsBytes());
+      final points = reduceDragPoints(
+        DrgFile.parse(text).points,
+        kDragTableRowCount,
+      );
+      if (!context.mounted) return;
+      context.pop<List<({double mach, double cd})>>(points);
+    } on DrgFormatException catch (e) {
+      debugPrint('Drag file import failed: $e');
+      if (!context.mounted) return;
+      showFeedback(context, l10n.dragFileImportFailed, isError: true);
+    } catch (e) {
+      debugPrint('Drag file import failed: $e');
+      if (!context.mounted) return;
+      showFeedback(context, e.toString(), isError: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final initialRows = initialTable
@@ -128,7 +166,14 @@ class CustomDragTableEditorScreen extends StatelessWidget {
       initialRows: initialRows,
       sortAscending: true,
       readOnly: readOnly,
-      actions: [HelpAction(HelpData.customDragEditor)],
+      actions: [
+        IconButton(
+          tooltip: l10n.importDragFile,
+          icon: const Icon(IconDef.import),
+          onPressed: () => unawaited(_importDrg(context)),
+        ),
+        HelpAction(HelpData.customDragEditor),
+      ],
       onSave: (rows) {
         final result = rows.map((r) => (mach: r.$1, cd: r.$2)).toList();
         context.pop<List<({double mach, double cd})>>(result);
