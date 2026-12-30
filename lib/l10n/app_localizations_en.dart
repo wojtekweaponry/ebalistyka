@@ -973,6 +973,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectReticle => 'Select Reticle';
 
   @override
+  String get importReticle => 'Import reticle';
+
+  @override
+  String get reticleImportFailed => 'Could not read this reticle file';
+
+  @override
   String get calculatedSensitivity => 'Calculated Sensitivity';
 
   @override

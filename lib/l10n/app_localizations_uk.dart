@@ -976,6 +976,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get selectReticle => 'Вибрати сітку';
 
   @override
+  String get importReticle => 'Імпортувати сітку';
+
+  @override
+  String get reticleImportFailed => 'Не вдалося прочитати цей файл сітки';
+
+  @override
   String get calculatedSensitivity => 'Розрахована чутливість';
 
   @override

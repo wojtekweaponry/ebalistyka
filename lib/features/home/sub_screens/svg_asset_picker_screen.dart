@@ -30,6 +30,8 @@ class SvgAssetPickerScreen extends ConsumerWidget {
     required this.watchSvg,
     this.currentId,
     this.miniTiles = false,
+    this.actions,
+    this.onLongPress,
     super.key,
   });
 
@@ -40,6 +42,12 @@ class SvgAssetPickerScreen extends ConsumerWidget {
   final AsyncValue<String> Function(WidgetRef, String) watchSvg;
   final bool miniTiles;
 
+  /// Top-bar actions (e.g. an import button).
+  final List<Widget>? actions;
+
+  /// Called with the asset id when a tile is long-pressed. Null disables it.
+  final void Function(String id)? onLongPress;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final listAsync = watchList(ref);
@@ -47,6 +55,7 @@ class SvgAssetPickerScreen extends ConsumerWidget {
     return BaseScreen(
       title: title,
       isSubscreen: true,
+      actions: actions,
       body: listAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => ErrorDisplay(error: error),
@@ -70,6 +79,9 @@ class SvgAssetPickerScreen extends ConsumerWidget {
               isSelected: sorted[i] == selected,
               watchSvg: watchSvg,
               onTap: () => context.pop(sorted[i]),
+              onLongPress: onLongPress == null
+                  ? null
+                  : () => onLongPress!(sorted[i]),
             ),
           );
         },
@@ -176,12 +188,14 @@ class _SvgAssetTile extends ConsumerWidget {
     required this.isSelected,
     required this.watchSvg,
     required this.onTap,
+    this.onLongPress,
   });
 
   final String assetId;
   final bool isSelected;
   final AsyncValue<String> Function(WidgetRef, String) watchSvg;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   static const double clipRadius = 12.0;
 
@@ -202,6 +216,7 @@ class _SvgAssetTile extends ConsumerWidget {
           : null,
       child: InkWell(
         onTap: onTap,
+        onLongPress: onLongPress,
         child: AspectRatio(
           aspectRatio: 1,
           child: Stack(

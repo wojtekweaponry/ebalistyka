@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:riverpod/riverpod.dart';
 
+import 'package:ebalistyka/core/reticle/reticle_file.dart';
+import 'package:ebalistyka/core/reticle/user_reticles.dart';
+
 const reticleAssetPrefix = 'assets/svg/reticles/';
 const defaultReticleId = 'default';
 
@@ -13,16 +16,23 @@ String assetIdLabel(String? id, String defaultLabel) =>
 const targetAssetPrefix = 'assets/svg/targets/';
 const defaultTargetId = 'default';
 
-/// Lists all available reticle IDs by scanning the asset manifest.
+/// Lists all available reticle IDs: the built-in ones from the asset manifest
+/// plus the ones the user imported. An imported reticle with the same id as a
+/// built-in one is listed once (and is the one that gets drawn).
 /// The list is sorted with "default" always first.
 final reticleListProvider = FutureProvider<List<String>>((ref) async {
   final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+  final userIds = (await ref.watch(userReticlesProvider.future)).keys;
   final ids =
-      manifest
-          .listAssets()
-          .where((k) => k.startsWith(reticleAssetPrefix) && k.endsWith('.svg'))
-          .map((k) => k.substring(reticleAssetPrefix.length, k.length - 4))
-          .toList()
+      <String>{
+          ...manifest
+              .listAssets()
+              .where(
+                (k) => k.startsWith(reticleAssetPrefix) && k.endsWith('.svg'),
+              )
+              .map((k) => k.substring(reticleAssetPrefix.length, k.length - 4)),
+          ...userIds,
+        }.toList()
         ..sort((a, b) {
           if (a == defaultReticleId) return -1;
           if (b == defaultReticleId) return 1;
@@ -40,6 +50,14 @@ final reticleSvgProvider = FutureProvider.family<String, String?>((
   const fallback = '$reticleAssetPrefix$defaultReticleId.svg';
   final resolved = (id == null || id.isEmpty) ? null : id;
   if (resolved == null) return rootBundle.loadString(fallback);
+  final userXml = (await ref.watch(userReticlesProvider.future))[resolved];
+  if (userXml != null) {
+    try {
+      return ReticleFile.parse(userXml).toSvg();
+    } on ReticleFormatException {
+      // Stored file no longer readable: fall through to the built-in ones.
+    }
+  }
   try {
     return await rootBundle.loadString('$reticleAssetPrefix$resolved.svg');
   } catch (_) {

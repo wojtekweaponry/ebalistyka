@@ -334,6 +334,8 @@
     "horizontalAdjustment": "Горизонтальна поправка",
     "verticalAdjustment": "Вертикальна поправка",
     "selectReticle": "Вибрати сітку",
+    "importReticle": "Імпортувати сітку",
+    "reticleImportFailed": "Не вдалося прочитати цей файл сітки",
     "calculatedSensitivity": "Розрахована чутливість",
     "noMeasurementsYet": "Немає вимірювань",
 

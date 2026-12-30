@@ -1991,6 +1991,18 @@ abstract class AppLocalizations {
   /// **'Select Reticle'**
   String get selectReticle;
 
+  /// Tooltip of the button that imports a .reticle file into the reticle picker
+  ///
+  /// In en, this message translates to:
+  /// **'Import reticle'**
+  String get importReticle;
+
+  /// Error shown when an imported .reticle file is not valid
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this reticle file'**
+  String get reticleImportFailed;
+
   /// Label for the calculated powder sensitivity value derived from the measurement table
   ///
   /// In en, this message translates to:
